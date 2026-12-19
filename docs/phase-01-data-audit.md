@@ -57,3 +57,52 @@ Three chronological validation rules were investigated:
 - Monthly anomaly rates must be examined before concluding that these months had unusually poor data quality.
 
 **Data treatment decision:** No records or timestamps have been deleted, replaced, or imputed. All identified anomalies are retained for further investigation.
+
+### Monthly Carrier Date Anomaly Analysis
+
+The monthly analysis identified a strong concentration of carrier-before-approval anomalies in 2018.
+
+| Month | Total Approved-Date Orders | Anomalies | Anomaly Rate |
+|---|---:|---:|---:|
+| April 2018 | 6,778 | 393 | 5.80% |
+| July 2018 | 6,176 | 565 | 9.15% |
+
+April–August 2018 accounted for 1,236 of the 1,359 carrier-date anomalies (approximately 90.95%).
+
+**Interpretation:**
+
+The anomaly distribution suggests a possible time-specific data quality issue. However, the underlying cause has not been established. Further investigation would be required before attributing the pattern to a particular operational or technical problem.
+
+**Denominator note:** Monthly rates use orders with non-null approval timestamps (99,281 records), rather than all 99,441 orders.
+
+**Data treatment:** No timestamps were altered, and no anomalous records were removed.
+
+### Foreign Key / Referential Integrity Audit
+
+Seven candidate foreign key relationships were evaluated across the Olist dataset.
+
+**Results:**
+- Six relationships had zero missing and zero orphan foreign keys.
+- The product category relationship had 610 missing category values and 13 orphan category records.
+- The 610 missing categories are consistent with the previously identified products having incomplete descriptive attributes.
+- The 13 orphan category records require further investigation because their category names are not present in the category translation table.
+
+No records were modified, deleted, or imputed during this audit.
+
+**Orphan Category Investigation**
+
+Further investigation identified two category names missing from the translation table:
+
+| Category | Product Records |
+|---|---:|
+| `portateis_cozinha_e_preparadores_de_alimentos` | 10 |
+| `pc_gamer` | 3 |
+| **Total** | **13** |
+
+All 13 product records contain non-null values for the four descriptive attributes and four physical attributes examined.
+
+**Finding:** The observed issue is a translation-table coverage gap. There is insufficient evidence to classify these product records as invalid or corrupted.
+
+No category translations were manually created, and no records were modified or deleted.
+
+**Note:** These checks validate observed key relationships but do not establish database-level foreign key constraints.
